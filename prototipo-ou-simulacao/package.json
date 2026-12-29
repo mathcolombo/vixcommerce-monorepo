@@ -1,0 +1,16 @@
+{
+  "name": "vixcommerce-simulacao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "cenario:1": "node cenarios/01-pagamento-sem-resposta.mjs",
+    "cenario:2": "node cenarios/02-estoque-503.mjs",
+    "cenario:3": "node cenarios/03-notificacao-indisponivel.mjs",
+    "cenario:4": "node cenarios/04-parceiro-429.mjs",
+    "cenario:5": "node cenarios/05-queda-de-pedido.mjs",
+    "unidade": "node --test testes/*.test.mjs",
+    "test": "npm run unidade && npm run cenario:1 && npm run cenario:2 && npm run cenario:3 && npm run cenario:4 && npm run cenario:5"
+  }
+}
