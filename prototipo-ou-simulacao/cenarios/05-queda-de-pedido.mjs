@@ -61,13 +61,15 @@ await cenario('Cenário 5: queda de Pedido', async ({ amb, inicio, passo, medir,
       const correlationId = crypto.randomUUID()
       const fim = once(processo, 'exit', { signal: AbortSignal.timeout(10_000) })
       const compra = await amb.comprar({ chave, correlationId }).catch((erro) => erro.message)
-      const [, sinal] = await fim
+      const [codigo, sinal] = await fim
+      // No Windows, quem se mata com SIGKILL sai com código 1 e sem nome de sinal.
+      const morto = sinal === 'SIGKILL' || (process.platform === 'win32' && codigo === 1)
       const queda = Date.now()
       const { id, status, eventos } = noBanco()
-      passo(`Processo encerrado por ${sinal}; cid=${correlationId} pedido=${id}`)
+      passo(`Processo encerrado por ${sinal ?? `código ${codigo}`}; cid=${correlationId} pedido=${id}`)
       medir('cliente recebeu', typeof compra === 'string' ? `nada (${compra})` : `${compra.status} ${compra.corpo.status}`)
       medir('no banco', `${status}, ${eventos.length} evento(s) no outbox, ${eventos.filter((e) => e.publicado).length} marcado(s)`)
-      conferir(`pedido está ${statusNaQueda} e nada consta como publicado`, sinal === 'SIGKILL' && status === statusNaQueda && eventos.every((e) => !e.publicado))
+      conferir(`pedido está ${statusNaQueda} e nada consta como publicado`, morto && status === statusNaQueda && eventos.every((e) => !e.publicado))
       conferir(`broker recebeu ${publicacoes - 1} evento(s) até aqui`, recebidos(id).length === publicacoes - 1)
 
       passo('Pedido volta, com o mesmo banco')
