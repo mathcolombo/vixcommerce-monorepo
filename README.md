@@ -74,3 +74,7 @@ O AsyncAPI CLI coleta dados anônimos de uso. Para desligar: `npx asyncapi confi
 - **Só no papel:** cancelamento, prazos de 30 min e 24 h, cotação e cobrança do frete, cadastro de clientes, gateway e BFF.
 - **Simulado:** broker em memória, autenticação sem validação real e preços em uma lista fixa. Só Pedido usa banco, um SQLite local.
 - **Não testado:** queda dos demais serviços, carga e várias instâncias.
+
+## Uso de IA
+
+Usamos inteligência artificial no desenvolvimento do código e no trabalho operacional. O pensamento, as decisões e a arquitetura ficaram sob responsabilidade humana, da dupla.
