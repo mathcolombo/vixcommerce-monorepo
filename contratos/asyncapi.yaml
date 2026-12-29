@@ -1,0 +1,149 @@
+asyncapi: 3.1.0
+info:
+  title: VixCommerce - Eventos de Pedido
+  version: 1.0.0
+  description: |
+    Eventos publicados pelo serviço Pedido.
+
+    **Entrega.** Ao menos uma vez. O mesmo evento pode chegar repetido, sempre com o
+    mesmo `eventId`. O consumidor registra o `eventId` junto com o efeito e ignora
+    repetições.
+
+    **Ordem.** Garantida apenas entre eventos do mesmo pedido, pela chave de partição
+    `orderId`. Não há ordem entre pedidos diferentes.
+
+    **Replay.** Eventos retidos por 7 dias (hipótese pedagógica) podem ser relidos com
+    o mesmo `eventId`. O consumidor deve guardar os `eventId` processados por prazo
+    maior que a retenção, para não repetir e-mails ou webhooks.
+
+    **Publicação.** O evento é gravado na mesma transação que confirma o pedido
+    (outbox) e publicado em seguida. Uma queda entre os dois passos atrasa o evento,
+    mas não o perde.
+
+    **Evolução.** Novos campos opcionais são compatíveis e o consumidor deve ignorar os
+    que não conhece. Renomear, remover ou mudar o significado de um campo exige um novo
+    canal `v2`, publicado em paralelo até os consumidores migrarem.
+defaultContentType: application/json
+
+servers:
+  exemplo:
+    host: broker.vixcommerce.example:9092
+    protocol: kafka
+    description: Endereço fictício. O protótipo pode simular o broker, mantendo esta semântica.
+
+channels:
+  orderEvents:
+    address: vixcommerce.orders.v1
+    title: Eventos de pedido
+    servers:
+      - $ref: '#/servers/exemplo'
+    messages:
+      orderConfirmed:
+        $ref: '#/components/messages/OrderConfirmed'
+
+operations:
+  publishOrderConfirmed:
+    action: send
+    title: Publicar pedido confirmado
+    summary: Pedido informa que a compra foi confirmada.
+    description: |
+      Ocorre uma única vez por pedido, somente após reserva válida e pagamento
+      autorizado. Consumidores previstos: Notificação e Parceiros.
+    channel:
+      $ref: '#/channels/orderEvents'
+    messages:
+      - $ref: '#/channels/orderEvents/messages/orderConfirmed'
+
+components:
+  messages:
+    OrderConfirmed:
+      name: OrderConfirmed
+      title: Pedido confirmado
+      contentType: application/json
+      correlationId:
+        description: Liga o evento à requisição que criou o pedido.
+        location: $message.payload#/correlationId
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: Igual a `orderId`.
+          bindingVersion: 0.5.0
+      payload:
+        $ref: '#/components/schemas/OrderConfirmedPayload'
+      examples:
+        - name: pedidoConfirmado
+          summary: Pedido com duas unidades de um produto
+          payload:
+            eventId: 6b1f7c1e-0c2e-4b55-8a86-7d4e0f0a9c01
+            eventType: OrderConfirmed
+            occurredAt: '2026-12-29T17:20:00Z'
+            orderId: O-8041
+            correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b10
+            data:
+              customerId: C-17
+              items:
+                - sku: SKU-9
+                  quantity: 2
+                  unitPriceCents: 4990
+              totalCents: 9980
+              currency: BRL
+
+  schemas:
+    OrderConfirmedPayload:
+      type: object
+      description: |
+        Leva o que os consumidores precisam para agir sem consultar Pedido. Não inclui
+        contato do cliente, endereço nem dados de pagamento.
+      required: [eventId, eventType, occurredAt, orderId, correlationId, data]
+      additionalProperties: true
+      properties:
+        eventId:
+          type: string
+          format: uuid
+          description: Identifica o evento e serve para descartar repetições.
+        eventType:
+          type: string
+          const: OrderConfirmed
+        occurredAt:
+          type: string
+          format: date-time
+          description: Momento da confirmação, não da publicação.
+        orderId:
+          type: string
+          pattern: '^O-[0-9]+$'
+          description: Identificador do agregado.
+        correlationId:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required: [customerId, items, totalCents, currency]
+          additionalProperties: true
+          properties:
+            customerId:
+              type: string
+              description: Referência ao cadastro externo.
+            items:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [sku, quantity, unitPriceCents]
+                additionalProperties: true
+                properties:
+                  sku:
+                    type: string
+                  quantity:
+                    type: integer
+                    minimum: 1
+                  unitPriceCents:
+                    type: integer
+                    minimum: 0
+            totalCents:
+              type: integer
+              minimum: 0
+              description: Soma dos itens, em centavos. Não inclui frete.
+            currency:
+              type: string
+              enum: [BRL]

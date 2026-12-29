@@ -1,0 +1,563 @@
+openapi: 3.1.1
+info:
+  title: VixCommerce - API de Pedidos
+  version: 1.0.0
+  description: |
+    Criação e consulta de pedidos. O serviço Pedido é a autoridade sobre estes dados.
+
+    **Evolução.** Dentro de `/v1` só há mudanças compatíveis, como novos campos
+    opcionais. O cliente deve ignorar campos desconhecidos e tratar um `status`
+    desconhecido como "em processamento". Renomear ou remover campo, ou tornar
+    obrigatório um campo opcional, exige `/v2` e análise dos consumidores.
+
+    **Valores.** Todo valor monetário é um inteiro em centavos.
+  license:
+    name: Uso acadêmico
+    url: https://vixcommerce.example/licenca
+servers:
+  - url: https://api.vixcommerce.example/v1
+    description: Endereço fictício
+security:
+  - clienteOAuth: []
+tags:
+  - name: Pedidos
+    description: Intenção de compra, itens e estado
+
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      tags: [Pedidos]
+      summary: Criar um pedido
+      description: |
+        Registra a intenção de compra e tenta reservar o estoque e autorizar o
+        pagamento dentro do orçamento de tempo do checkout.
+
+        O pedido é criado mesmo quando o resultado ainda não é conhecido. Por isso,
+        `201` significa "pedido registrado", e não "compra confirmada". O cliente
+        deve ler `status`; se for `PENDING`, consulta `getOrder`.
+
+        `REJECTED` é definitivo. Repetir com a mesma chave devolve a mesma rejeição.
+        Para tentar comprar de novo, por exemplo após `STOCK_UNAVAILABLE`, o cliente
+        envia uma nova intenção, com uma nova chave.
+
+        O comprador é identificado pelo token, nunca pelo corpo da requisição.
+      security:
+        - clienteOAuth: [orders:write]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            examples:
+              doisItens:
+                summary: Duas unidades do mesmo produto
+                value:
+                  items:
+                    - sku: SKU-9
+                      quantity: 2
+                      seenPrice:
+                        amountCents: 4990
+                        version: 17
+                  currency: BRL
+                  paymentMethodToken: pmt_exemplo_7f3a
+      responses:
+        '201':
+          description: Pedido registrado. O campo `status` informa a situação da compra.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                confirmado:
+                  summary: Estoque reservado e pagamento autorizado
+                  value:
+                    orderId: O-8041
+                    status: CONFIRMED
+                    items:
+                      - sku: SKU-9
+                        quantity: 2
+                        unitPriceCents: 4990
+                    totalCents: 9980
+                    currency: BRL
+                    createdAt: '2026-12-29T17:20:00Z'
+                    updatedAt: '2026-12-29T17:20:00Z'
+                pendente:
+                  summary: Pagamento sem resposta conclusiva
+                  value:
+                    orderId: O-8042
+                    status: PENDING
+                    items:
+                      - sku: SKU-9
+                        quantity: 2
+                        unitPriceCents: 4990
+                    totalCents: 9980
+                    currency: BRL
+                    createdAt: '2026-12-29T17:21:00Z'
+                    updatedAt: '2026-12-29T17:21:00Z'
+                rejeitado:
+                  summary: Pagamento recusado
+                  value:
+                    orderId: O-8043
+                    status: REJECTED
+                    rejectionReason: PAYMENT_DECLINED
+                    items:
+                      - sku: SKU-9
+                        quantity: 2
+                        unitPriceCents: 4990
+                    totalCents: 9980
+                    currency: BRL
+                    createdAt: '2026-12-29T17:22:00Z'
+                    updatedAt: '2026-12-29T17:22:00Z'
+        '200':
+          description: |
+            Repetição reconhecida: mesma chave e mesmo conteúdo. Nenhum pedido novo
+            foi criado; o corpo traz o estado atual do pedido original.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                orderId: O-8042
+                status: CONFIRMED
+                items:
+                  - sku: SKU-9
+                    quantity: 2
+                    unitPriceCents: 4990
+                totalCents: 9980
+                currency: BRL
+                createdAt: '2026-12-29T17:21:00Z'
+                updatedAt: '2026-12-29T17:23:10Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: |
+            Conflito com o estado atual. Nenhum pedido foi criado por esta requisição.
+
+            - `price-changed`: o preço visto deixou de valer há mais de 30 minutos.
+              Após nova confirmação do cliente, enviar com uma nova chave.
+            - `request-in-progress`: a primeira requisição com esta chave ainda está
+              em execução. Repetir com a mesma chave.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precoMudou:
+                  summary: Preço visto não vale mais
+                  value:
+                    type: https://vixcommerce.example/problemas/price-changed
+                    title: O preço mudou
+                    status: 409
+                    detail: Confirme o novo preço para continuar.
+                    correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b11
+                    currentPrices:
+                      - sku: SKU-9
+                        amountCents: 5290
+                        version: 19
+                emExecucao:
+                  summary: Mesma chave ainda em execução
+                  value:
+                    type: https://vixcommerce.example/problemas/request-in-progress
+                    title: Requisição em andamento
+                    status: 409
+                    detail: Repita em instantes com a mesma chave de idempotência.
+                    correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b12
+        '422':
+          description: |
+            Conteúdo compreendido, mas inválido.
+
+            - `idempotency-key-reused`: a chave já foi usada com outro conteúdo.
+            - `invalid-order`: item inexistente, preço que não corresponde à versão
+              informada ou regra de pedido violada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                chaveReutilizada:
+                  summary: Chave usada com outro conteúdo
+                  value:
+                    type: https://vixcommerce.example/problemas/idempotency-key-reused
+                    title: Chave de idempotência reutilizada
+                    status: 422
+                    detail: Use uma nova chave para uma nova intenção de compra.
+                    correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b13
+                pedidoInvalido:
+                  summary: SKU inexistente
+                  value:
+                    type: https://vixcommerce.example/problemas/invalid-order
+                    title: Pedido inválido
+                    status: 422
+                    detail: O item SKU-404 não existe.
+                    correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b14
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      tags: [Pedidos]
+      summary: Consultar um pedido
+      description: |
+        Retorna o estado atual do pedido. Um pedido de outro cliente responde `404`,
+        para não revelar que ele existe.
+      security:
+        - clienteOAuth: [orders:read]
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          description: Identificador recebido na criação.
+          schema:
+            $ref: '#/components/schemas/OrderId'
+          example: O-8042
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Pedido encontrado.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              description: O estado muda e pertence a um cliente, então não deve ser armazenado.
+              schema:
+                type: string
+              example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                orderId: O-8042
+                status: PENDING
+                items:
+                  - sku: SKU-9
+                    quantity: 2
+                    unitPriceCents: 4990
+                totalCents: 9980
+                currency: BRL
+                createdAt: '2026-12-29T17:21:00Z'
+                updatedAt: '2026-12-29T17:21:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Pedido inexistente ou de outro cliente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://vixcommerce.example/problemas/order-not-found
+                title: Pedido não encontrado
+                status: 404
+                correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b15
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+components:
+  securitySchemes:
+    clienteOAuth:
+      type: oauth2
+      description: Token do cliente autenticado. O comprador é o `sub` do token.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.vixcommerce.example/authorize
+          tokenUrl: https://auth.vixcommerce.example/token
+          scopes:
+            orders:write: Criar pedidos do próprio cliente
+            orders:read: Consultar pedidos do próprio cliente
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Identifica uma intenção de compra, por cliente. Em timeout ou erro 5xx,
+        repita com a mesma chave e o mesmo conteúdo. A chave é guardada junto com o
+        pedido e não expira. Erros 4xx anteriores à criação não consomem a chave.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 64
+      example: 8d3f6c1e-52b0-4c0e-9a57-2f6f0f1d9c21
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Rastreia a jornada entre serviços. Se ausente, o servidor gera um.
+      schema:
+        type: string
+        format: uuid
+      example: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b10
+
+  headers:
+    Location:
+      description: Endereço do pedido.
+      schema:
+        type: string
+        format: uri-reference
+      example: /v1/orders/O-8042
+    CorrelationId:
+      description: Identificador usado nos registros desta requisição.
+      schema:
+        type: string
+        format: uuid
+      example: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b10
+    RetryAfter:
+      description: Segundos a aguardar antes de repetir.
+      schema:
+        type: integer
+        minimum: 1
+      example: 5
+
+  responses:
+    BadRequest:
+      description: JSON malformado ou cabeçalho obrigatório ausente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://vixcommerce.example/problemas/missing-idempotency-key
+            title: Chave de idempotência ausente
+            status: 400
+            correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b16
+    Unauthorized:
+      description: Token ausente, inválido ou expirado.
+      headers:
+        WWW-Authenticate:
+          description: Esquema de autenticação esperado.
+          schema:
+            type: string
+          example: Bearer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+    Forbidden:
+      description: Token sem o escopo necessário.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Forbidden
+            status: 403
+    TooManyRequests:
+      description: Limite de requisições excedido.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://vixcommerce.example/problemas/rate-limit
+            title: Muitas requisições
+            status: 429
+    InternalError:
+      description: |
+        Falha inesperada. Em `createOrder`, o resultado é desconhecido: repita com a
+        mesma chave de idempotência.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Internal Server Error
+            status: 500
+            correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b17
+    ServiceUnavailable:
+      description: |
+        Indisponibilidade temporária. Em `createOrder`, inclui `price-not-synced`:
+        a versão do preço ainda não chegou ao serviço Pedido. Repita com a mesma chave.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://vixcommerce.example/problemas/price-not-synced
+            title: Preço em atualização
+            status: 503
+            correlationId: 3f0c1d52-7a53-4a1e-9f0e-0d6f0f6a1b18
+
+  schemas:
+    OrderId:
+      type: string
+      pattern: '^O-[0-9]+$'
+    Sku:
+      type: string
+      minLength: 1
+      maxLength: 40
+    AmountCents:
+      type: integer
+      format: int64
+      minimum: 0
+    Currency:
+      type: string
+      description: Código ISO 4217. Esta versão aceita apenas BRL.
+      enum: [BRL]
+    CreateOrderRequest:
+      type: object
+      required: [items, currency, paymentMethodToken]
+      properties:
+        items:
+          type: array
+          description: Cada SKU aparece no máximo uma vez.
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [sku, quantity, seenPrice]
+            properties:
+              sku:
+                $ref: '#/components/schemas/Sku'
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 999
+              seenPrice:
+                type: object
+                description: |
+                  Preço unitário exibido ao cliente e sua versão, ambos informados
+                  pelo Catálogo. Pedido confere os dois antes de aceitar.
+                required: [amountCents, version]
+                properties:
+                  amountCents:
+                    $ref: '#/components/schemas/AmountCents'
+                  version:
+                    type: integer
+                    minimum: 1
+        currency:
+          $ref: '#/components/schemas/Currency'
+        paymentMethodToken:
+          type: string
+          description: Referência opaca do fornecedor de pagamento. Nunca enviar dados do cartão.
+          minLength: 1
+          maxLength: 200
+    Order:
+      type: object
+      required: [orderId, status, items, totalCents, currency, createdAt, updatedAt]
+      properties:
+        orderId:
+          $ref: '#/components/schemas/OrderId'
+        status:
+          type: string
+          description: |
+            - `PENDING`: resultado ainda desconhecido
+            - `CONFIRMED`: reserva válida e pagamento autorizado
+            - `REJECTED`: compra não concluída, em definitivo
+            - `CANCELLED`: cancelado depois de criado
+
+            Novos valores podem surgir.
+          enum: [PENDING, CONFIRMED, REJECTED, CANCELLED]
+        rejectionReason:
+          type: string
+          description: |
+            Presente apenas quando `status` é `REJECTED`. Novos valores podem surgir.
+
+            - `OUT_OF_STOCK`: não há saldo
+            - `STOCK_UNAVAILABLE`: Estoque não respondeu a tempo; vale tentar com nova chave
+            - `PAYMENT_DECLINED`: pagamento recusado
+            - `PAYMENT_UNRESOLVED`: pagamento sem resultado após 24 horas
+          enum: [OUT_OF_STOCK, STOCK_UNAVAILABLE, PAYMENT_DECLINED, PAYMENT_UNRESOLVED]
+        items:
+          type: array
+          items:
+            type: object
+            required: [sku, quantity, unitPriceCents]
+            properties:
+              sku:
+                $ref: '#/components/schemas/Sku'
+              quantity:
+                type: integer
+                minimum: 1
+              unitPriceCents:
+                $ref: '#/components/schemas/AmountCents'
+        totalCents:
+          description: Soma dos itens. Não inclui frete, que está fora desta versão.
+          $ref: '#/components/schemas/AmountCents'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Problem:
+      type: object
+      description: Erro no formato da RFC 9457 (Problem Details).
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        correlationId:
+          type: string
+          format: uuid
+        currentPrices:
+          type: array
+          description: Extensão presente apenas em `price-changed`.
+          items:
+            type: object
+            required: [sku, amountCents, version]
+            properties:
+              sku:
+                $ref: '#/components/schemas/Sku'
+              amountCents:
+                $ref: '#/components/schemas/AmountCents'
+              version:
+                type: integer
+                minimum: 1

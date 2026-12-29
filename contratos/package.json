@@ -1,0 +1,20 @@
+{
+  "name": "vixcommerce-contratos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "openapi": "redocly lint openapi.yaml",
+    "asyncapi": "asyncapi validate asyncapi.yaml",
+    "compatibilidade": "node teste-compatibilidade.mjs",
+    "conformidade": "node teste-conformidade.mjs",
+    "test": "npm run openapi && npm run asyncapi && npm run compatibilidade && npm run conformidade"
+  },
+  "devDependencies": {
+    "@asyncapi/cli": "6.3.1",
+    "@redocly/cli": "2.99.0",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.9.1"
+  }
+}
