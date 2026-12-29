@@ -28,6 +28,7 @@ Cada pessoa acumula dois papéis, com troca a cada etapa.
 - [Gateway, mesh e BFF](arquitetura/gateway-mesh-bff.md)
 - [Contrato HTTP](contratos/openapi.yaml) e [contrato de eventos](contratos/asyncapi.yaml)
 - Evidências das falhas: [1](evidencias/cenario-falha-01.md), [2](evidencias/cenario-falha-02.md), [3](evidencias/cenario-falha-03.md), [4](evidencias/cenario-falha-04.md) e [5](evidencias/cenario-falha-05.md)
+- [Validação no Windows](evidencias/validacao-windows.md), com capturas dos testes
 
 **Laboratórios**
 - [Lab 1: limites](arquitetura/lab1-analise.md)
