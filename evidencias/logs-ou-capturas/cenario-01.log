@@ -1,0 +1,68 @@
+# Cenário 1: Pagamento sem resposta após possível autorização
+# Node.js v24.23.0
+2026-12-29T21:36:15.179Z +   12ms ---- ANTES: fornecedor saudável
+2026-12-29T21:36:15.211Z +   44ms [pedido] estado PENDING cid=bf9d154b-c5f1-448c-b171-a82992e3aabc orderId="O-8041"
+2026-12-29T21:36:15.216Z +   49ms [estoque] reserva feita cid=bf9d154b-c5f1-448c-b171-a82992e3aabc orderId="O-8041"
+2026-12-29T21:36:15.233Z +   66ms [fornecedor] cobrança autorizada cid=bf9d154b-c5f1-448c-b171-a82992e3aabc chave="O-8041" amountCents=10580
+2026-12-29T21:36:15.236Z +   69ms [pedido] estado CONFIRMED cid=bf9d154b-c5f1-448c-b171-a82992e3aabc orderId="O-8041"
+2026-12-29T21:36:15.237Z +   70ms [notificacao] mensagem enviada cid=bf9d154b-c5f1-448c-b171-a82992e3aabc orderId="O-8041" eventId="7307fa34-bbcd-434a-84de-389405861224"
+2026-12-29T21:36:15.240Z +   73ms [pedido] evento publicado cid=bf9d154b-c5f1-448c-b171-a82992e3aabc orderId="O-8041" eventId="7307fa34-bbcd-434a-84de-389405861224"
+2026-12-29T21:36:15.241Z +   74ms MEDIDA resposta: 201 CONFIRMED em 61 ms
+2026-12-29T21:36:15.241Z +   74ms OK     compra confirmada
+2026-12-29T21:36:15.241Z +   74ms ---- FALHA A: fornecedor cobra, mas a resposta se perde
+2026-12-29T21:36:15.244Z +   77ms [estoque] reserva baixada do saldo cid=bf9d154b-c5f1-448c-b171-a82992e3aabc orderId="O-8041"
+2026-12-29T21:36:15.246Z +   79ms [parceiros] webhook entregue cid=bf9d154b-c5f1-448c-b171-a82992e3aabc orderId="O-8041" tentativa=1
+2026-12-29T21:36:15.247Z +   80ms [pedido] estado PENDING cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042"
+2026-12-29T21:36:15.250Z +   83ms [estoque] reserva feita cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042"
+2026-12-29T21:36:15.256Z +   89ms [fornecedor] cobrança autorizada cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 chave="O-8042" amountCents=10580
+2026-12-29T21:36:15.256Z +   89ms [fornecedor] resposta perdida cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 chave="O-8042"
+2026-12-29T21:36:15.658Z +  491ms [pagamento] resultado desconhecido cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042" motivo="timeout"
+2026-12-29T21:36:15.661Z +  494ms [pedido] segue PENDING, sem afirmar sucesso nem falha cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042"
+2026-12-29T21:36:15.665Z +  498ms MEDIDA resposta: 201 PENDING em 425 ms
+2026-12-29T21:36:15.665Z +  498ms OK     responde PENDING, sem fabricar sucesso
+2026-12-29T21:36:15.665Z +  498ms OK     responde dentro de 800 ms
+2026-12-29T21:36:15.665Z +  498ms ---- Cliente repete com a mesma chave
+2026-12-29T21:36:15.668Z +  501ms [pedido] repetição reconhecida, nenhum pedido criado cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042"
+2026-12-29T21:36:15.669Z +  502ms OK     devolve 200 e o mesmo pedido
+2026-12-29T21:36:15.670Z +  503ms ---- Fornecedor volta ao normal
+2026-12-29T21:36:15.961Z +  794ms [pagamento] conciliação consultou o fornecedor cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042" tentativa=1 encontrou=true
+2026-12-29T21:36:15.961Z +  794ms [pagamento] resultado conciliado cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042" status="AUTHORIZED"
+2026-12-29T21:36:15.964Z +  797ms [pedido] estado CONFIRMED cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042"
+2026-12-29T21:36:15.965Z +  798ms [notificacao] mensagem enviada cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042" eventId="24e54583-7ad0-4625-af89-92b48b8cf026"
+2026-12-29T21:36:15.966Z +  799ms [pedido] evento publicado cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042" eventId="24e54583-7ad0-4625-af89-92b48b8cf026"
+2026-12-29T21:36:15.968Z +  801ms [estoque] reserva baixada do saldo cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042"
+2026-12-29T21:36:15.969Z +  802ms [parceiros] webhook entregue cid=0d6ea831-1ae2-4fd4-bf8f-5a3961387556 orderId="O-8042" tentativa=1
+2026-12-29T21:36:15.982Z +  815ms OK     pedido termina CONFIRMED após a conciliação
+2026-12-29T21:36:15.985Z +  818ms MEDIDA tempo até o estado final: 717 ms (esperas aceleradas)
+2026-12-29T21:36:15.985Z +  818ms OK     exatamente uma cobrança
+2026-12-29T21:36:15.985Z +  818ms OK     exatamente um OrderConfirmed
+2026-12-29T21:36:15.985Z +  818ms ---- FALHA B: a requisição se perde antes da cobrança
+2026-12-29T21:36:15.987Z +  820ms [pedido] estado PENDING cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043"
+2026-12-29T21:36:15.988Z +  821ms [estoque] reserva feita cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043"
+2026-12-29T21:36:15.991Z +  824ms [fornecedor] requisição perdida, nada mudou cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 chave="O-8043"
+2026-12-29T21:36:16.391Z + 1224ms [pagamento] resultado desconhecido cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043" motivo="timeout"
+2026-12-29T21:36:16.392Z + 1225ms [pedido] segue PENDING, sem afirmar sucesso nem falha cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043"
+2026-12-29T21:36:16.394Z + 1227ms MEDIDA resposta: 201 PENDING em 409 ms
+2026-12-29T21:36:16.394Z + 1227ms OK     responde PENDING, sem fabricar sucesso
+2026-12-29T21:36:16.394Z + 1227ms OK     responde dentro de 800 ms
+2026-12-29T21:36:16.394Z + 1227ms ---- Cliente repete com a mesma chave
+2026-12-29T21:36:16.397Z + 1230ms [pedido] repetição reconhecida, nenhum pedido criado cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043"
+2026-12-29T21:36:16.398Z + 1231ms OK     devolve 200 e o mesmo pedido
+2026-12-29T21:36:16.398Z + 1231ms ---- Fornecedor volta ao normal
+2026-12-29T21:36:16.584Z + 1417ms [pagamento] conciliação consultou o fornecedor cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043" tentativa=1 encontrou=false
+2026-12-29T21:36:16.586Z + 1419ms [fornecedor] cobrança autorizada cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 chave="O-8043" amountCents=10580
+2026-12-29T21:36:16.587Z + 1420ms [pagamento] resultado conciliado cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043" status="AUTHORIZED"
+2026-12-29T21:36:16.590Z + 1423ms [pedido] estado CONFIRMED cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043"
+2026-12-29T21:36:16.590Z + 1423ms [notificacao] mensagem enviada cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043" eventId="f734321c-2edb-4e7f-a0d5-e8b62f62433c"
+2026-12-29T21:36:16.591Z + 1424ms [pedido] evento publicado cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043" eventId="f734321c-2edb-4e7f-a0d5-e8b62f62433c"
+2026-12-29T21:36:16.592Z + 1425ms OK     pedido termina CONFIRMED após a conciliação
+2026-12-29T21:36:16.593Z + 1426ms [estoque] reserva baixada do saldo cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043"
+2026-12-29T21:36:16.595Z + 1428ms [parceiros] webhook entregue cid=68533b6f-09b4-4b22-9ae3-12f9744d5352 orderId="O-8043" tentativa=1
+2026-12-29T21:36:16.595Z + 1428ms MEDIDA tempo até o estado final: 602 ms (esperas aceleradas)
+2026-12-29T21:36:16.595Z + 1428ms OK     exatamente uma cobrança
+2026-12-29T21:36:16.595Z + 1428ms OK     exatamente um OrderConfirmed
+2026-12-29T21:36:16.595Z + 1428ms MEDIDA pedidos criados: 3
+2026-12-29T21:36:16.595Z + 1428ms MEDIDA chamadas de autorização ao fornecedor: 4
+2026-12-29T21:36:16.595Z + 1428ms MEDIDA cobranças efetivas: 3
+2026-12-29T21:36:16.595Z + 1428ms OK     três intenções geraram três pedidos
+2026-12-29T21:36:16.596Z + 1429ms RESULTADO: todas as verificações passaram

@@ -1,0 +1,87 @@
+# Cenário 5: queda de Pedido
+# Node.js v24.23.0
+2026-12-29T21:35:13.232Z +    9ms ---- ANTES: Pedido saudável
+2026-12-29T21:35:13.371Z +  148ms [pedido] estado PENDING cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 orderId="O-8041"
+2026-12-29T21:35:13.396Z +  173ms [estoque] reserva feita cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 orderId="O-8041"
+2026-12-29T21:35:13.415Z +  192ms [fornecedor] cobrança autorizada cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 chave="O-8041" amountCents=10580
+2026-12-29T21:35:13.428Z +  205ms [pedido] estado CONFIRMED cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 orderId="O-8041"
+2026-12-29T21:35:13.432Z +  209ms MEDIDA resposta: 201 CONFIRMED em 87 ms
+2026-12-29T21:35:13.438Z +  215ms [notificacao] mensagem enviada cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 orderId="O-8041" eventId="3bb9199c-31d0-4986-af16-2c0b057bd6fb"
+2026-12-29T21:35:13.443Z +  220ms [estoque] reserva baixada do saldo cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 orderId="O-8041"
+2026-12-29T21:35:13.443Z +  220ms [pedido] evento publicado cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 orderId="O-8041" eventId="3bb9199c-31d0-4986-af16-2c0b057bd6fb"
+2026-12-29T21:35:13.447Z +  224ms [parceiros] webhook entregue cid=7fa73dd7-f769-483e-ad02-6652dd62f9a0 orderId="O-8041" tentativa=1
+2026-12-29T21:35:13.453Z +  230ms OK     evento publicado uma vez
+2026-12-29T21:35:13.527Z +  304ms ---- QUEDA A: depois de gravar o pedido e o evento, antes de publicar
+2026-12-29T21:35:13.634Z +  411ms [pedido] estado PENDING cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042"
+2026-12-29T21:35:13.651Z +  428ms [estoque] reserva feita cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042"
+2026-12-29T21:35:13.664Z +  441ms [fornecedor] cobrança autorizada cid=bd637c8a-d360-4f01-8691-c4791ee0e0af chave="O-8042" amountCents=10580
+2026-12-29T21:35:13.668Z +  445ms [pedido] estado CONFIRMED cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042"
+2026-12-29T21:35:13.677Z +  454ms ---- Processo encerrado por SIGKILL; cid=bd637c8a-d360-4f01-8691-c4791ee0e0af pedido=O-8042
+2026-12-29T21:35:13.677Z +  454ms MEDIDA cliente recebeu: 201 CONFIRMED
+2026-12-29T21:35:13.677Z +  454ms MEDIDA no banco: CONFIRMED, 1 evento(s) no outbox, 0 marcado(s)
+2026-12-29T21:35:13.677Z +  454ms OK     pedido está CONFIRMED e nada consta como publicado
+2026-12-29T21:35:13.677Z +  454ms OK     broker recebeu 0 evento(s) até aqui
+2026-12-29T21:35:13.677Z +  454ms ---- Pedido volta, com o mesmo banco
+2026-12-29T21:35:13.804Z +  581ms [estoque] reserva baixada do saldo cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042"
+2026-12-29T21:35:13.806Z +  583ms [notificacao] mensagem enviada cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042" eventId="4925093d-63c8-4e9e-a23b-51ded5ea0745"
+2026-12-29T21:35:13.808Z +  585ms [parceiros] webhook entregue cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042" tentativa=1
+2026-12-29T21:35:13.816Z +  593ms [pedido] evento publicado cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042" eventId="4925093d-63c8-4e9e-a23b-51ded5ea0745"
+2026-12-29T21:35:13.819Z +  596ms OK     evento é publicado e a mensagem sai
+2026-12-29T21:35:13.819Z +  596ms MEDIDA da queda até o evento: 143 ms
+2026-12-29T21:35:13.826Z +  603ms [pedido] repetição reconhecida, nenhum pedido criado cid=bd637c8a-d360-4f01-8691-c4791ee0e0af orderId="O-8042"
+2026-12-29T21:35:13.828Z +  605ms OK     cliente repete a chave e recebe o mesmo pedido
+2026-12-29T21:35:14.329Z + 1106ms MEDIDA publicações do evento: 1
+2026-12-29T21:35:14.329Z + 1106ms OK     publicado 1 vez(es), sempre com o mesmo eventId
+2026-12-29T21:35:14.329Z + 1106ms OK     uma mensagem e uma cobrança
+2026-12-29T21:35:14.330Z + 1107ms OK     outbox sem pendências
+2026-12-29T21:35:14.347Z + 1124ms ---- QUEDA B: depois de publicar, antes de marcar como publicado
+2026-12-29T21:35:14.472Z + 1249ms [pedido] estado PENDING cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043"
+2026-12-29T21:35:14.492Z + 1269ms [estoque] reserva feita cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043"
+2026-12-29T21:35:14.504Z + 1281ms [fornecedor] cobrança autorizada cid=79e91242-407c-4825-b7f8-ed8f293962c9 chave="O-8043" amountCents=10580
+2026-12-29T21:35:14.507Z + 1284ms [pedido] estado CONFIRMED cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043"
+2026-12-29T21:35:14.513Z + 1290ms [notificacao] mensagem enviada cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043" eventId="fc7db9da-3165-4e9d-a06a-af547e7425bf"
+2026-12-29T21:35:14.514Z + 1291ms [estoque] reserva baixada do saldo cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043"
+2026-12-29T21:35:14.515Z + 1292ms [parceiros] webhook entregue cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043" tentativa=1
+2026-12-29T21:35:14.522Z + 1299ms ---- Processo encerrado por SIGKILL; cid=79e91242-407c-4825-b7f8-ed8f293962c9 pedido=O-8043
+2026-12-29T21:35:14.522Z + 1299ms MEDIDA cliente recebeu: 201 CONFIRMED
+2026-12-29T21:35:14.522Z + 1299ms MEDIDA no banco: CONFIRMED, 1 evento(s) no outbox, 0 marcado(s)
+2026-12-29T21:35:14.522Z + 1299ms OK     pedido está CONFIRMED e nada consta como publicado
+2026-12-29T21:35:14.522Z + 1299ms OK     broker recebeu 1 evento(s) até aqui
+2026-12-29T21:35:14.522Z + 1299ms ---- Pedido volta, com o mesmo banco
+2026-12-29T21:35:14.650Z + 1427ms [notificacao] evento repetido descartado cid=79e91242-407c-4825-b7f8-ed8f293962c9 eventId="fc7db9da-3165-4e9d-a06a-af547e7425bf"
+2026-12-29T21:35:14.660Z + 1437ms [pedido] evento publicado cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043" eventId="fc7db9da-3165-4e9d-a06a-af547e7425bf"
+2026-12-29T21:35:14.661Z + 1438ms OK     evento é publicado e a mensagem sai
+2026-12-29T21:35:14.661Z + 1438ms MEDIDA da queda até o evento: 140 ms
+2026-12-29T21:35:14.666Z + 1443ms [pedido] repetição reconhecida, nenhum pedido criado cid=79e91242-407c-4825-b7f8-ed8f293962c9 orderId="O-8043"
+2026-12-29T21:35:14.669Z + 1446ms OK     cliente repete a chave e recebe o mesmo pedido
+2026-12-29T21:35:15.169Z + 1946ms MEDIDA publicações do evento: 2
+2026-12-29T21:35:15.170Z + 1947ms OK     publicado 2 vez(es), sempre com o mesmo eventId
+2026-12-29T21:35:15.170Z + 1947ms OK     uma mensagem e uma cobrança
+2026-12-29T21:35:15.171Z + 1948ms OK     outbox sem pendências
+2026-12-29T21:35:15.188Z + 1965ms ---- QUEDA C: depois da cobrança, antes de gravar o resultado
+2026-12-29T21:35:15.300Z + 2077ms [pedido] estado PENDING cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044"
+2026-12-29T21:35:15.317Z + 2094ms [estoque] reserva feita cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044"
+2026-12-29T21:35:15.328Z + 2105ms [fornecedor] cobrança autorizada cid=b19cfd40-ebca-496c-b703-b16308cb5012 chave="O-8044" amountCents=10580
+2026-12-29T21:35:15.339Z + 2116ms ---- Processo encerrado por SIGKILL; cid=b19cfd40-ebca-496c-b703-b16308cb5012 pedido=O-8044
+2026-12-29T21:35:15.339Z + 2116ms MEDIDA cliente recebeu: nada (erro de rede)
+2026-12-29T21:35:15.339Z + 2116ms MEDIDA no banco: PENDING, 0 evento(s) no outbox, 0 marcado(s)
+2026-12-29T21:35:15.339Z + 2116ms OK     pedido está PENDING e nada consta como publicado
+2026-12-29T21:35:15.339Z + 2116ms OK     broker recebeu 0 evento(s) até aqui
+2026-12-29T21:35:15.339Z + 2116ms ---- Pedido volta, com o mesmo banco
+2026-12-29T21:35:15.451Z + 2229ms [pedido] retomando pedido PENDING do banco cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044"
+2026-12-29T21:35:15.490Z + 2267ms [pedido] estado CONFIRMED cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044"
+2026-12-29T21:35:15.493Z + 2270ms [notificacao] mensagem enviada cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044" eventId="a6a7d52e-da15-4b12-bdd7-51a22d9190e9"
+2026-12-29T21:35:15.495Z + 2272ms OK     evento é publicado e a mensagem sai
+2026-12-29T21:35:15.495Z + 2272ms MEDIDA da queda até o evento: 157 ms
+2026-12-29T21:35:15.496Z + 2273ms [pedido] evento publicado cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044" eventId="a6a7d52e-da15-4b12-bdd7-51a22d9190e9"
+2026-12-29T21:35:15.496Z + 2273ms [estoque] reserva baixada do saldo cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044"
+2026-12-29T21:35:15.497Z + 2274ms [parceiros] webhook entregue cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044" tentativa=1
+2026-12-29T21:35:15.501Z + 2278ms [pedido] repetição reconhecida, nenhum pedido criado cid=b19cfd40-ebca-496c-b703-b16308cb5012 orderId="O-8044"
+2026-12-29T21:35:15.504Z + 2281ms OK     cliente repete a chave e recebe o mesmo pedido
+2026-12-29T21:35:16.004Z + 2781ms MEDIDA publicações do evento: 1
+2026-12-29T21:35:16.004Z + 2781ms OK     publicado 1 vez(es), sempre com o mesmo eventId
+2026-12-29T21:35:16.004Z + 2781ms OK     uma mensagem e uma cobrança
+2026-12-29T21:35:16.005Z + 2782ms OK     outbox sem pendências
+2026-12-29T21:35:16.023Z + 2800ms MEDIDA pedidos e cobranças: 4 e 4
+2026-12-29T21:35:16.023Z + 2800ms OK     quatro compras, quatro cobranças
+2026-12-29T21:35:16.024Z + 2801ms RESULTADO: todas as verificações passaram

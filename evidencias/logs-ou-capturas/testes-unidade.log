@@ -1,0 +1,27 @@
+✔ mesma chave: 409 em execução, 422 com outro conteúdo, 200 na repetição (887.350582ms)
+✔ regras do preço visto (29.361483ms)
+✔ sem saldo não cobra; recusa libera a reserva (131.097991ms)
+✔ compras simultâneas nunca reservam além do saldo (77.561626ms)
+✔ pedido de outro cliente responde 404 (23.226055ms)
+✔ sem vaga para chamar Pagamento, o pedido fica PENDING e é reenviado (447.779244ms)
+✔ Estoque instável e pagamento sem resposta juntos cabem em 800 ms (445.448781ms)
+✔ compra confirmada dá baixa no saldo uma única vez (36.542581ms)
+✔ a reserva é renovada enquanto o pagamento é desconhecido (2350.480459ms)
+✔ reserva abandonada vence e devolve o estoque (1276.222774ms)
+✔ reserva perdida e sem saldo: rejeita e estorna a cobrança (644.759487ms)
+✔ estorno de pagamento que nunca chegou anula a chave (32.422198ms)
+✔ Estoque lento não deixa reserva presa (811.366775ms)
+✔ pedido rejeitado: a mesma chave repete a rejeição, uma nova chave compra (58.556161ms)
+✔ breaker abre, permite um único teste e fecha (51.78329ms)
+✔ breaker reabre se o teste falha (31.059806ms)
+✔ bulkhead recusa acima do limite e libera a vaga (10.062292ms)
+✔ retry respeita tentativas e prazo total (124.151312ms)
+✔ retry não repete erro do cliente nem recusa local (0.543497ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7554.392438

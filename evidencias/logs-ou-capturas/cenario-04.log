@@ -1,0 +1,89 @@
+# Cenário 4: 429 do parceiro
+# Node.js v24.23.0
+2026-12-29T21:35:06.368Z +    9ms ---- ANTES: parceiro sem limite
+2026-12-29T21:35:06.392Z +   33ms [pedido] estado PENDING cid=ab74b98f-327d-4bb1-8352-0593d30044c9 orderId="O-8041"
+2026-12-29T21:35:06.396Z +   37ms [estoque] reserva feita cid=ab74b98f-327d-4bb1-8352-0593d30044c9 orderId="O-8041"
+2026-12-29T21:35:06.410Z +   51ms [fornecedor] cobrança autorizada cid=ab74b98f-327d-4bb1-8352-0593d30044c9 chave="O-8041" amountCents=10580
+2026-12-29T21:35:06.412Z +   53ms [pedido] estado CONFIRMED cid=ab74b98f-327d-4bb1-8352-0593d30044c9 orderId="O-8041"
+2026-12-29T21:35:06.413Z +   54ms [notificacao] mensagem enviada cid=ab74b98f-327d-4bb1-8352-0593d30044c9 orderId="O-8041" eventId="85f990c3-2947-43c1-9a88-ed37be69844e"
+2026-12-29T21:35:06.416Z +   57ms [pedido] evento publicado cid=ab74b98f-327d-4bb1-8352-0593d30044c9 orderId="O-8041" eventId="85f990c3-2947-43c1-9a88-ed37be69844e"
+2026-12-29T21:35:06.419Z +   60ms [estoque] reserva baixada do saldo cid=ab74b98f-327d-4bb1-8352-0593d30044c9 orderId="O-8041"
+2026-12-29T21:35:06.423Z +   64ms [parceiros] webhook entregue cid=ab74b98f-327d-4bb1-8352-0593d30044c9 orderId="O-8041" tentativa=1
+2026-12-29T21:35:06.437Z +   78ms OK     webhook entregue na primeira tentativa
+2026-12-29T21:35:06.437Z +   78ms ---- FALHA A: parceiro aceita 2 webhooks por segundo; chegam 5 pedidos
+2026-12-29T21:35:06.447Z +   88ms [pedido] estado PENDING cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 orderId="O-8042"
+2026-12-29T21:35:06.448Z +   89ms [pedido] estado PENDING cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f orderId="O-8043"
+2026-12-29T21:35:06.451Z +   92ms [estoque] reserva feita cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 orderId="O-8042"
+2026-12-29T21:35:06.452Z +   93ms [pedido] estado PENDING cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044"
+2026-12-29T21:35:06.458Z +   99ms [pedido] estado PENDING cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 orderId="O-8045"
+2026-12-29T21:35:06.459Z +  100ms [estoque] reserva feita cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f orderId="O-8043"
+2026-12-29T21:35:06.463Z +  104ms [pedido] estado PENDING cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046"
+2026-12-29T21:35:06.464Z +  105ms [estoque] reserva feita cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044"
+2026-12-29T21:35:06.468Z +  109ms [fornecedor] cobrança autorizada cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 chave="O-8042" amountCents=10580
+2026-12-29T21:35:06.469Z +  110ms [estoque] reserva feita cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046"
+2026-12-29T21:35:06.469Z +  110ms [estoque] reserva feita cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 orderId="O-8045"
+2026-12-29T21:35:06.475Z +  116ms [pedido] estado CONFIRMED cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 orderId="O-8042"
+2026-12-29T21:35:06.477Z +  118ms [notificacao] mensagem enviada cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 orderId="O-8042" eventId="aed8c332-4539-47b6-961d-c1924a638d9b"
+2026-12-29T21:35:06.478Z +  119ms [pedido] evento publicado cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 orderId="O-8042" eventId="aed8c332-4539-47b6-961d-c1924a638d9b"
+2026-12-29T21:35:06.481Z +  122ms [fornecedor] cobrança autorizada cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 chave="O-8044" amountCents=10580
+2026-12-29T21:35:06.483Z +  124ms [fornecedor] cobrança autorizada cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f chave="O-8043" amountCents=10580
+2026-12-29T21:35:06.486Z +  127ms [estoque] reserva baixada do saldo cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 orderId="O-8042"
+2026-12-29T21:35:06.490Z +  131ms [pedido] estado CONFIRMED cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044"
+2026-12-29T21:35:06.491Z +  132ms [pedido] estado CONFIRMED cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f orderId="O-8043"
+2026-12-29T21:35:06.492Z +  133ms [parceiros] webhook entregue cid=39a6e549-27f9-47eb-8e63-36f74c8301c7 orderId="O-8042" tentativa=1
+2026-12-29T21:35:06.492Z +  133ms [fornecedor] cobrança autorizada cid=0637f0fc-e337-4927-8458-dd05762b8ce8 chave="O-8046" amountCents=10580
+2026-12-29T21:35:06.493Z +  134ms [notificacao] mensagem enviada cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044" eventId="fcfa808c-42a5-4e75-961c-dcd56778103a"
+2026-12-29T21:35:06.494Z +  135ms [pedido] evento publicado cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044" eventId="fcfa808c-42a5-4e75-961c-dcd56778103a"
+2026-12-29T21:35:06.495Z +  136ms [notificacao] mensagem enviada cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f orderId="O-8043" eventId="d6d9359b-e862-4858-bf74-33ed8f0334ac"
+2026-12-29T21:35:06.495Z +  136ms [pedido] evento publicado cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f orderId="O-8043" eventId="d6d9359b-e862-4858-bf74-33ed8f0334ac"
+2026-12-29T21:35:06.506Z +  147ms [fornecedor] cobrança autorizada cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 chave="O-8045" amountCents=10580
+2026-12-29T21:35:06.507Z +  148ms [pedido] estado CONFIRMED cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046"
+2026-12-29T21:35:06.508Z +  149ms [estoque] reserva baixada do saldo cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044"
+2026-12-29T21:35:06.509Z +  150ms [estoque] reserva baixada do saldo cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f orderId="O-8043"
+2026-12-29T21:35:06.509Z +  150ms [erp] respondeu 429 cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 retryAfter=1
+2026-12-29T21:35:06.510Z +  151ms [notificacao] mensagem enviada cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046" eventId="a86a84ba-86ad-4b40-baf0-9f64635c5570"
+2026-12-29T21:35:06.511Z +  152ms [pedido] evento publicado cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046" eventId="a86a84ba-86ad-4b40-baf0-9f64635c5570"
+2026-12-29T21:35:06.512Z +  153ms [pedido] estado CONFIRMED cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 orderId="O-8045"
+2026-12-29T21:35:06.514Z +  155ms [parceiros] webhook reagendado cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044" tentativa=1 motivo="status 429" esperaMs=1051
+2026-12-29T21:35:06.515Z +  156ms [notificacao] mensagem enviada cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 orderId="O-8045" eventId="dbcc066c-d735-42a0-9f6d-b4ead4341311"
+2026-12-29T21:35:06.515Z +  156ms [pedido] evento publicado cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 orderId="O-8045" eventId="dbcc066c-d735-42a0-9f6d-b4ead4341311"
+2026-12-29T21:35:06.517Z +  158ms OK     os 5 pedidos são confirmados sem esperar o parceiro
+2026-12-29T21:35:06.517Z +  158ms [estoque] reserva baixada do saldo cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046"
+2026-12-29T21:35:06.519Z +  160ms [estoque] reserva baixada do saldo cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 orderId="O-8045"
+2026-12-29T21:35:07.571Z + 1212ms [parceiros] webhook entregue cid=c5fb9af0-3aad-4b19-9e33-6189996439a6 orderId="O-8044" tentativa=2
+2026-12-29T21:35:07.574Z + 1215ms [parceiros] webhook entregue cid=328be7c4-0663-43a7-b42f-a6d9dcf47b2f orderId="O-8043" tentativa=1
+2026-12-29T21:35:07.576Z + 1217ms [erp] respondeu 429 cid=0637f0fc-e337-4927-8458-dd05762b8ce8 retryAfter=1
+2026-12-29T21:35:07.577Z + 1218ms [parceiros] webhook reagendado cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046" tentativa=1 motivo="status 429" esperaMs=1026
+2026-12-29T21:35:08.607Z + 2248ms [parceiros] webhook entregue cid=0637f0fc-e337-4927-8458-dd05762b8ce8 orderId="O-8046" tentativa=2
+2026-12-29T21:35:08.609Z + 2250ms [parceiros] webhook entregue cid=685c1c4e-4f79-45d0-84c1-b54c55d1b652 orderId="O-8045" tentativa=1
+2026-12-29T21:35:08.613Z + 2254ms OK     os 5 webhooks acabam entregues
+2026-12-29T21:35:08.613Z + 2254ms MEDIDA envios para 5 webhooks: 7
+2026-12-29T21:35:08.613Z + 2254ms MEDIDA respostas 429: 2
+2026-12-29T21:35:08.613Z + 2254ms OK     cada 429 custou só uma nova tentativa
+2026-12-29T21:35:08.613Z + 2254ms OK     nenhum webhook perdido
+2026-12-29T21:35:08.613Z + 2254ms ---- FALHA B: parceiro responde 429 sempre
+2026-12-29T21:35:08.614Z + 2255ms [pedido] estado PENDING cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047"
+2026-12-29T21:35:08.616Z + 2257ms [estoque] reserva feita cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047"
+2026-12-29T21:35:08.619Z + 2260ms [fornecedor] cobrança autorizada cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c chave="O-8047" amountCents=10580
+2026-12-29T21:35:08.620Z + 2261ms [pedido] estado CONFIRMED cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047"
+2026-12-29T21:35:08.621Z + 2262ms [notificacao] mensagem enviada cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047" eventId="0006cee9-f86c-444a-bc06-88e36172e369"
+2026-12-29T21:35:08.622Z + 2263ms [pedido] evento publicado cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047" eventId="0006cee9-f86c-444a-bc06-88e36172e369"
+2026-12-29T21:35:08.624Z + 2265ms [estoque] reserva baixada do saldo cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047"
+2026-12-29T21:35:08.624Z + 2265ms [erp] respondeu 429 cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c retryAfter=1
+2026-12-29T21:35:08.626Z + 2267ms [parceiros] webhook reagendado cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047" tentativa=1 motivo="status 429" esperaMs=1050
+2026-12-29T21:35:09.680Z + 3321ms [erp] respondeu 429 cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c retryAfter=1
+2026-12-29T21:35:09.681Z + 3322ms [parceiros] webhook reagendado cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047" tentativa=2 motivo="status 429" esperaMs=1087
+2026-12-29T21:35:10.770Z + 4411ms [erp] respondeu 429 cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c retryAfter=1
+2026-12-29T21:35:10.774Z + 4415ms [parceiros] webhook reagendado cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047" tentativa=3 motivo="status 429" esperaMs=1068
+2026-12-29T21:35:11.844Z + 5485ms [erp] respondeu 429 cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c retryAfter=1
+2026-12-29T21:35:11.845Z + 5486ms [parceiros] webhook reagendado cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047" tentativa=4 motivo="status 429" esperaMs=1038
+2026-12-29T21:35:12.890Z + 6531ms [erp] respondeu 429 cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c retryAfter=1
+2026-12-29T21:35:12.891Z + 6532ms [parceiros] última tentativa falhou cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047" tentativa=5 motivo="status 429"
+2026-12-29T21:35:12.891Z + 6532ms [parceiros] enviado para tratamento manual cid=515f377a-ef20-4f7d-aa07-82ea803a2b2c orderId="O-8047"
+2026-12-29T21:35:12.906Z + 6547ms OK     vai para tratamento manual
+2026-12-29T21:35:12.907Z + 6548ms MEDIDA tentativas: 5
+2026-12-29T21:35:12.907Z + 6548ms MEDIDA intervalos entre tentativas: 1055, 1091, 1073, 1046 ms
+2026-12-29T21:35:12.907Z + 6548ms OK     para no limite de tentativas
+2026-12-29T21:35:12.907Z + 6548ms OK     nunca volta antes do Retry-After de 1 s
+2026-12-29T21:35:12.912Z + 6553ms OK     pedido continua CONFIRMED
+2026-12-29T21:35:12.913Z + 6554ms RESULTADO: todas as verificações passaram

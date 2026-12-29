@@ -1,0 +1,138 @@
+# Cenário 2: Estoque com 503 transitório e com lentidão
+# Node.js v24.23.0
+2026-12-29T21:35:01.236Z +   13ms ---- ANTES: Estoque saudável
+2026-12-29T21:35:01.267Z +   44ms [pedido] estado PENDING cid=b6f13414-cef6-42d8-bd69-779e6b6515cd orderId="O-8041"
+2026-12-29T21:35:01.271Z +   48ms [estoque] reserva feita cid=b6f13414-cef6-42d8-bd69-779e6b6515cd orderId="O-8041"
+2026-12-29T21:35:01.284Z +   61ms [fornecedor] cobrança autorizada cid=b6f13414-cef6-42d8-bd69-779e6b6515cd chave="O-8041" amountCents=10580
+2026-12-29T21:35:01.287Z +   64ms [pedido] estado CONFIRMED cid=b6f13414-cef6-42d8-bd69-779e6b6515cd orderId="O-8041"
+2026-12-29T21:35:01.288Z +   65ms [notificacao] mensagem enviada cid=b6f13414-cef6-42d8-bd69-779e6b6515cd orderId="O-8041" eventId="ac07d641-144b-4392-9a29-669158c4605d"
+2026-12-29T21:35:01.291Z +   68ms [pedido] evento publicado cid=b6f13414-cef6-42d8-bd69-779e6b6515cd orderId="O-8041" eventId="ac07d641-144b-4392-9a29-669158c4605d"
+2026-12-29T21:35:01.292Z +   69ms MEDIDA resposta: CONFIRMED em 55 ms, 1 tentativa(s) de reserva
+2026-12-29T21:35:01.292Z +   69ms OK     compra confirmada
+2026-12-29T21:35:01.292Z +   69ms ---- FALHA A: um único 503
+2026-12-29T21:35:01.294Z +   72ms [estoque] reserva baixada do saldo cid=b6f13414-cef6-42d8-bd69-779e6b6515cd orderId="O-8041"
+2026-12-29T21:35:01.297Z +   74ms [parceiros] webhook entregue cid=b6f13414-cef6-42d8-bd69-779e6b6515cd orderId="O-8041" tentativa=1
+2026-12-29T21:35:01.298Z +   75ms [pedido] estado PENDING cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042"
+2026-12-29T21:35:01.302Z +   79ms [estoque] respondeu 503 cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042"
+2026-12-29T21:35:01.303Z +   80ms [pedido] reserva falhou cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042" tentativa=1 motivo="status 503"
+2026-12-29T21:35:01.306Z +   83ms [estoque] reserva feita cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042"
+2026-12-29T21:35:01.309Z +   86ms [fornecedor] cobrança autorizada cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 chave="O-8042" amountCents=10580
+2026-12-29T21:35:01.311Z +   88ms [pedido] estado CONFIRMED cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042"
+2026-12-29T21:35:01.312Z +   89ms [notificacao] mensagem enviada cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042" eventId="695fa348-a5a5-4eab-9d38-a562118ea057"
+2026-12-29T21:35:01.312Z +   89ms [pedido] evento publicado cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042" eventId="695fa348-a5a5-4eab-9d38-a562118ea057"
+2026-12-29T21:35:01.313Z +   90ms MEDIDA resposta: CONFIRMED em 21 ms, 2 tentativa(s) de reserva
+2026-12-29T21:35:01.313Z +   90ms OK     a nova tentativa resolve
+2026-12-29T21:35:01.313Z +   90ms ---- FALHA B: 503 contínuo durante 20 compras seguidas
+2026-12-29T21:35:01.314Z +   91ms [estoque] respondeu 503 cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042"
+2026-12-29T21:35:01.315Z +   92ms [pedido] estado PENDING cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043"
+2026-12-29T21:35:01.316Z +   93ms [parceiros] webhook entregue cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042" tentativa=1
+2026-12-29T21:35:01.316Z +   93ms [estoque] respondeu 503 cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043"
+2026-12-29T21:35:01.316Z +   93ms [pedido] reserva falhou cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043" tentativa=1 motivo="status 503"
+2026-12-29T21:35:01.324Z +  101ms [estoque] respondeu 503 cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043"
+2026-12-29T21:35:01.324Z +  101ms [pedido] reserva falhou cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043" tentativa=2 motivo="status 503"
+2026-12-29T21:35:01.333Z +  110ms [estoque] respondeu 503 cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043"
+2026-12-29T21:35:01.334Z +  111ms [pedido] reserva falhou cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043" tentativa=3 motivo="status 503"
+2026-12-29T21:35:01.334Z +  111ms [pedido] estado REJECTED cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.337Z +  114ms [estoque] respondeu 503 cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043"
+2026-12-29T21:35:01.337Z +  114ms [pedido] estado PENDING cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044"
+2026-12-29T21:35:01.339Z +  116ms [estoque] respondeu 503 cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044"
+2026-12-29T21:35:01.340Z +  117ms [pedido] reserva falhou cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044" tentativa=1 motivo="status 503"
+2026-12-29T21:35:01.354Z +  131ms [estoque] respondeu 503 cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044"
+2026-12-29T21:35:01.355Z +  132ms [pedido] breaker do estoque: aberto cid=-
+2026-12-29T21:35:01.355Z +  132ms [pedido] reserva falhou cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044" tentativa=2 motivo="status 503"
+2026-12-29T21:35:01.388Z +  165ms [pedido] reserva não enviada cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044" motivo="breaker aberto"
+2026-12-29T21:35:01.389Z +  166ms [pedido] estado REJECTED cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.393Z +  170ms [pedido] estado PENDING cid=6708f004-bc7f-48c9-8db4-2be3b9f2e400 orderId="O-8045"
+2026-12-29T21:35:01.393Z +  170ms [pedido] reserva não enviada cid=6708f004-bc7f-48c9-8db4-2be3b9f2e400 orderId="O-8045" motivo="breaker aberto"
+2026-12-29T21:35:01.393Z +  170ms [pedido] estado REJECTED cid=6708f004-bc7f-48c9-8db4-2be3b9f2e400 orderId="O-8045" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.395Z +  172ms [estoque] respondeu 503 cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044"
+2026-12-29T21:35:01.396Z +  173ms [pedido] estado PENDING cid=a77d14c8-48a2-4140-873b-33372be8b58b orderId="O-8046"
+2026-12-29T21:35:01.397Z +  174ms [pedido] reserva não enviada cid=a77d14c8-48a2-4140-873b-33372be8b58b orderId="O-8046" motivo="breaker aberto"
+2026-12-29T21:35:01.397Z +  174ms [pedido] estado REJECTED cid=a77d14c8-48a2-4140-873b-33372be8b58b orderId="O-8046" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.399Z +  176ms [estoque] respondeu 503 cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043"
+2026-12-29T21:35:01.400Z +  177ms [pedido] estado PENDING cid=4de2f0cd-f108-47c2-9394-dd5a62cb8048 orderId="O-8047"
+2026-12-29T21:35:01.400Z +  177ms [pedido] reserva não enviada cid=4de2f0cd-f108-47c2-9394-dd5a62cb8048 orderId="O-8047" motivo="breaker aberto"
+2026-12-29T21:35:01.400Z +  177ms [pedido] estado REJECTED cid=4de2f0cd-f108-47c2-9394-dd5a62cb8048 orderId="O-8047" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.402Z +  179ms [pedido] estado PENDING cid=2cb9dfa4-7dfe-47dc-9bf0-ac1fa423fd9f orderId="O-8048"
+2026-12-29T21:35:01.403Z +  180ms [pedido] reserva não enviada cid=2cb9dfa4-7dfe-47dc-9bf0-ac1fa423fd9f orderId="O-8048" motivo="breaker aberto"
+2026-12-29T21:35:01.403Z +  180ms [pedido] estado REJECTED cid=2cb9dfa4-7dfe-47dc-9bf0-ac1fa423fd9f orderId="O-8048" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.405Z +  182ms [estoque] respondeu 503 cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042"
+2026-12-29T21:35:01.406Z +  183ms [pedido] estado PENDING cid=2d39c64b-8c9a-467c-afb3-eb7010599e82 orderId="O-8049"
+2026-12-29T21:35:01.406Z +  183ms [pedido] reserva não enviada cid=2d39c64b-8c9a-467c-afb3-eb7010599e82 orderId="O-8049" motivo="breaker aberto"
+2026-12-29T21:35:01.406Z +  183ms [pedido] estado REJECTED cid=2d39c64b-8c9a-467c-afb3-eb7010599e82 orderId="O-8049" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.409Z +  186ms [pedido] estado PENDING cid=fbefce86-0637-4f60-81f1-e650c34f3d0d orderId="O-8050"
+2026-12-29T21:35:01.409Z +  186ms [pedido] reserva não enviada cid=fbefce86-0637-4f60-81f1-e650c34f3d0d orderId="O-8050" motivo="breaker aberto"
+2026-12-29T21:35:01.409Z +  186ms [pedido] estado REJECTED cid=fbefce86-0637-4f60-81f1-e650c34f3d0d orderId="O-8050" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.411Z +  188ms [pedido] estado PENDING cid=41587fc0-f323-4d33-9239-1fe7c1d79c3b orderId="O-8051"
+2026-12-29T21:35:01.411Z +  188ms [pedido] reserva não enviada cid=41587fc0-f323-4d33-9239-1fe7c1d79c3b orderId="O-8051" motivo="breaker aberto"
+2026-12-29T21:35:01.411Z +  188ms [pedido] estado REJECTED cid=41587fc0-f323-4d33-9239-1fe7c1d79c3b orderId="O-8051" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.413Z +  190ms [pedido] estado PENDING cid=6ff4cec4-7c08-41f1-aecf-a1602e0a1f2c orderId="O-8052"
+2026-12-29T21:35:01.413Z +  190ms [pedido] reserva não enviada cid=6ff4cec4-7c08-41f1-aecf-a1602e0a1f2c orderId="O-8052" motivo="breaker aberto"
+2026-12-29T21:35:01.413Z +  190ms [pedido] estado REJECTED cid=6ff4cec4-7c08-41f1-aecf-a1602e0a1f2c orderId="O-8052" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.415Z +  192ms [pedido] estado PENDING cid=01c61f51-ae9d-46e2-8687-f1cff1dca6c4 orderId="O-8053"
+2026-12-29T21:35:01.416Z +  193ms [pedido] reserva não enviada cid=01c61f51-ae9d-46e2-8687-f1cff1dca6c4 orderId="O-8053" motivo="breaker aberto"
+2026-12-29T21:35:01.416Z +  193ms [pedido] estado REJECTED cid=01c61f51-ae9d-46e2-8687-f1cff1dca6c4 orderId="O-8053" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.418Z +  195ms [pedido] estado PENDING cid=3eaaf482-d700-4d9b-9fce-2b9566170e8d orderId="O-8054"
+2026-12-29T21:35:01.418Z +  195ms [pedido] reserva não enviada cid=3eaaf482-d700-4d9b-9fce-2b9566170e8d orderId="O-8054" motivo="breaker aberto"
+2026-12-29T21:35:01.419Z +  196ms [pedido] estado REJECTED cid=3eaaf482-d700-4d9b-9fce-2b9566170e8d orderId="O-8054" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.421Z +  198ms [pedido] estado PENDING cid=d6f5f1fd-da39-461b-9d61-18acc14dee85 orderId="O-8055"
+2026-12-29T21:35:01.421Z +  198ms [pedido] reserva não enviada cid=d6f5f1fd-da39-461b-9d61-18acc14dee85 orderId="O-8055" motivo="breaker aberto"
+2026-12-29T21:35:01.421Z +  198ms [pedido] estado REJECTED cid=d6f5f1fd-da39-461b-9d61-18acc14dee85 orderId="O-8055" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.423Z +  200ms [pedido] estado PENDING cid=110dcd59-f0ea-4f36-96ee-65dd1649a299 orderId="O-8056"
+2026-12-29T21:35:01.423Z +  200ms [pedido] reserva não enviada cid=110dcd59-f0ea-4f36-96ee-65dd1649a299 orderId="O-8056" motivo="breaker aberto"
+2026-12-29T21:35:01.423Z +  200ms [pedido] estado REJECTED cid=110dcd59-f0ea-4f36-96ee-65dd1649a299 orderId="O-8056" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.425Z +  202ms [pedido] estado PENDING cid=20cda069-4bce-4b86-a295-ce99cde222ba orderId="O-8057"
+2026-12-29T21:35:01.426Z +  203ms [pedido] reserva não enviada cid=20cda069-4bce-4b86-a295-ce99cde222ba orderId="O-8057" motivo="breaker aberto"
+2026-12-29T21:35:01.426Z +  203ms [pedido] estado REJECTED cid=20cda069-4bce-4b86-a295-ce99cde222ba orderId="O-8057" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.427Z +  204ms [pedido] estado PENDING cid=03eb1a21-fbda-47ae-807d-a5c1e3a14d5d orderId="O-8058"
+2026-12-29T21:35:01.428Z +  205ms [pedido] reserva não enviada cid=03eb1a21-fbda-47ae-807d-a5c1e3a14d5d orderId="O-8058" motivo="breaker aberto"
+2026-12-29T21:35:01.428Z +  205ms [pedido] estado REJECTED cid=03eb1a21-fbda-47ae-807d-a5c1e3a14d5d orderId="O-8058" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.430Z +  207ms [pedido] estado PENDING cid=89e4b2de-0dea-4eb9-a9db-6b6458d0d014 orderId="O-8059"
+2026-12-29T21:35:01.430Z +  207ms [pedido] reserva não enviada cid=89e4b2de-0dea-4eb9-a9db-6b6458d0d014 orderId="O-8059" motivo="breaker aberto"
+2026-12-29T21:35:01.430Z +  207ms [pedido] estado REJECTED cid=89e4b2de-0dea-4eb9-a9db-6b6458d0d014 orderId="O-8059" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.431Z +  208ms [pedido] estado PENDING cid=2519e6b7-b3e4-4407-b59d-397b59cbae89 orderId="O-8060"
+2026-12-29T21:35:01.432Z +  209ms [pedido] reserva não enviada cid=2519e6b7-b3e4-4407-b59d-397b59cbae89 orderId="O-8060" motivo="breaker aberto"
+2026-12-29T21:35:01.432Z +  209ms [pedido] estado REJECTED cid=2519e6b7-b3e4-4407-b59d-397b59cbae89 orderId="O-8060" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.434Z +  211ms [pedido] estado PENDING cid=7edb4084-fb8f-44dc-8ffe-3c4f059fcbf0 orderId="O-8061"
+2026-12-29T21:35:01.434Z +  211ms [pedido] reserva não enviada cid=7edb4084-fb8f-44dc-8ffe-3c4f059fcbf0 orderId="O-8061" motivo="breaker aberto"
+2026-12-29T21:35:01.434Z +  211ms [pedido] estado REJECTED cid=7edb4084-fb8f-44dc-8ffe-3c4f059fcbf0 orderId="O-8061" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.436Z +  213ms [pedido] estado PENDING cid=01790d9b-49cd-442d-8ae6-cc8750646106 orderId="O-8062"
+2026-12-29T21:35:01.436Z +  213ms [pedido] reserva não enviada cid=01790d9b-49cd-442d-8ae6-cc8750646106 orderId="O-8062" motivo="breaker aberto"
+2026-12-29T21:35:01.436Z +  213ms [pedido] estado REJECTED cid=01790d9b-49cd-442d-8ae6-cc8750646106 orderId="O-8062" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:01.437Z +  214ms MEDIDA tentativas de reserva: 5 (sem breaker, seriam até 60)
+2026-12-29T21:35:01.437Z +  214ms MEDIDA maior duração: 55 ms
+2026-12-29T21:35:01.437Z +  214ms OK     todas rejeitadas com STOCK_UNAVAILABLE
+2026-12-29T21:35:01.437Z +  214ms OK     breaker contém a tempestade em 5 tentativas
+2026-12-29T21:35:01.437Z +  214ms OK     nenhuma cobrança solicitada
+2026-12-29T21:35:01.437Z +  214ms OK     todas respondem dentro de 800 ms
+2026-12-29T21:35:01.437Z +  214ms ---- DEPOIS: Estoque volta; aguarda a pausa do breaker
+2026-12-29T21:35:01.472Z +  249ms [estoque] reserva liberada cid=36031a0a-6ece-40c0-9ab1-ca42b716d046 orderId="O-8044"
+2026-12-29T21:35:01.472Z +  249ms [estoque] reserva liberada cid=f231e4f3-ee53-4b64-b838-e3c460813339 orderId="O-8043"
+2026-12-29T21:35:01.503Z +  280ms [estoque] reserva baixada do saldo cid=e9e25cc1-5ebe-4549-b210-3dec0154bd89 orderId="O-8042"
+2026-12-29T21:35:03.442Z + 2219ms [pedido] estado PENDING cid=e3ded146-9d90-43de-b0df-d853e22419d4 orderId="O-8063"
+2026-12-29T21:35:03.442Z + 2219ms [pedido] breaker do estoque: meio-aberto cid=-
+2026-12-29T21:35:03.444Z + 2221ms [estoque] reserva feita cid=e3ded146-9d90-43de-b0df-d853e22419d4 orderId="O-8063"
+2026-12-29T21:35:03.445Z + 2222ms [pedido] breaker do estoque: fechado cid=-
+2026-12-29T21:35:03.448Z + 2225ms [fornecedor] cobrança autorizada cid=e3ded146-9d90-43de-b0df-d853e22419d4 chave="O-8063" amountCents=10580
+2026-12-29T21:35:03.449Z + 2226ms [pedido] estado CONFIRMED cid=e3ded146-9d90-43de-b0df-d853e22419d4 orderId="O-8063"
+2026-12-29T21:35:03.450Z + 2227ms [notificacao] mensagem enviada cid=e3ded146-9d90-43de-b0df-d853e22419d4 orderId="O-8063" eventId="d0a79430-b2ac-47f1-a84e-cb887750af9a"
+2026-12-29T21:35:03.451Z + 2228ms [pedido] evento publicado cid=e3ded146-9d90-43de-b0df-d853e22419d4 orderId="O-8063" eventId="d0a79430-b2ac-47f1-a84e-cb887750af9a"
+2026-12-29T21:35:03.452Z + 2229ms MEDIDA resposta: CONFIRMED em 14 ms
+2026-12-29T21:35:03.453Z + 2230ms OK     checkout se recupera sozinho
+2026-12-29T21:35:03.456Z + 2233ms [estoque] reserva baixada do saldo cid=e3ded146-9d90-43de-b0df-d853e22419d4 orderId="O-8063"
+2026-12-29T21:35:03.458Z + 2235ms [parceiros] webhook entregue cid=e3ded146-9d90-43de-b0df-d853e22419d4 orderId="O-8063" tentativa=1
+2026-12-29T21:35:03.473Z + 2250ms ---- FALHA C: Estoque responde só depois de 500 ms
+2026-12-29T21:35:03.475Z + 2252ms [pedido] estado PENDING cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064"
+2026-12-29T21:35:03.543Z + 2320ms [pedido] reserva falhou cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064" tentativa=1 motivo="timeout"
+2026-12-29T21:35:03.607Z + 2384ms [pedido] reserva falhou cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064" tentativa=2 motivo="timeout"
+2026-12-29T21:35:03.677Z + 2454ms [pedido] reserva falhou cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064" tentativa=3 motivo="timeout"
+2026-12-29T21:35:03.677Z + 2454ms [pedido] estado REJECTED cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064" rejectionReason="STOCK_UNAVAILABLE"
+2026-12-29T21:35:03.679Z + 2456ms MEDIDA resposta: REJECTED STOCK_UNAVAILABLE em 206 ms
+2026-12-29T21:35:03.680Z + 2457ms OK     rejeitada dentro de 800 ms, sem cobrança
+2026-12-29T21:35:03.682Z + 2459ms [estoque] reserva liberada cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064"
+2026-12-29T21:35:03.976Z + 2753ms [estoque] reserva atrasada ignorada, pedido já liberado cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064"
+2026-12-29T21:35:04.048Z + 2825ms [estoque] reserva atrasada ignorada, pedido já liberado cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064"
+2026-12-29T21:35:04.144Z + 2921ms [estoque] reserva atrasada ignorada, pedido já liberado cid=be16425c-6eac-49b7-845b-962a7a0654a8 orderId="O-8064"
+2026-12-29T21:35:04.380Z + 3157ms MEDIDA unidades presas pelo pedido rejeitado: 0
+2026-12-29T21:35:04.380Z + 3157ms OK     a reserva atrasada não prende o estoque
+2026-12-29T21:35:04.382Z + 3159ms RESULTADO: todas as verificações passaram

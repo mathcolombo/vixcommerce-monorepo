@@ -1,0 +1,38 @@
+# Cenário 3: Notificação indisponível
+# Node.js v24.23.0
+2026-12-29T21:35:04.706Z +   14ms ---- ANTES: Notificação saudável
+2026-12-29T21:35:04.737Z +   45ms [pedido] estado PENDING cid=929413be-97bd-4d40-878d-b03ee99941ba orderId="O-8041"
+2026-12-29T21:35:04.741Z +   49ms [estoque] reserva feita cid=929413be-97bd-4d40-878d-b03ee99941ba orderId="O-8041"
+2026-12-29T21:35:04.757Z +   65ms [fornecedor] cobrança autorizada cid=929413be-97bd-4d40-878d-b03ee99941ba chave="O-8041" amountCents=10580
+2026-12-29T21:35:04.760Z +   68ms [pedido] estado CONFIRMED cid=929413be-97bd-4d40-878d-b03ee99941ba orderId="O-8041"
+2026-12-29T21:35:04.761Z +   69ms [notificacao] mensagem enviada cid=929413be-97bd-4d40-878d-b03ee99941ba orderId="O-8041" eventId="24e3c861-7988-402f-9351-8e88a6a41c27"
+2026-12-29T21:35:04.764Z +   72ms [pedido] evento publicado cid=929413be-97bd-4d40-878d-b03ee99941ba orderId="O-8041" eventId="24e3c861-7988-402f-9351-8e88a6a41c27"
+2026-12-29T21:35:04.765Z +   73ms OK     mensagem enviada
+2026-12-29T21:35:04.765Z +   73ms ---- FALHA: Notificação fora do ar
+2026-12-29T21:35:04.768Z +   76ms [estoque] reserva baixada do saldo cid=929413be-97bd-4d40-878d-b03ee99941ba orderId="O-8041"
+2026-12-29T21:35:04.770Z +   78ms [parceiros] webhook entregue cid=929413be-97bd-4d40-878d-b03ee99941ba orderId="O-8041" tentativa=1
+2026-12-29T21:35:04.771Z +   79ms [pedido] estado PENDING cid=fef34f1b-ed62-4766-8d2f-860f75d06031 orderId="O-8042"
+2026-12-29T21:35:04.775Z +   83ms [estoque] reserva feita cid=fef34f1b-ed62-4766-8d2f-860f75d06031 orderId="O-8042"
+2026-12-29T21:35:04.779Z +   87ms [fornecedor] cobrança autorizada cid=fef34f1b-ed62-4766-8d2f-860f75d06031 chave="O-8042" amountCents=10580
+2026-12-29T21:35:04.780Z +   88ms [pedido] estado CONFIRMED cid=fef34f1b-ed62-4766-8d2f-860f75d06031 orderId="O-8042"
+2026-12-29T21:35:04.782Z +   90ms [broker] entrega falhou, evento preservado cid=fef34f1b-ed62-4766-8d2f-860f75d06031 consumidor="notificacao" eventId="ad9cb41d-e969-4341-b61e-d5ccdd1499e3" tentativa=1 motivo="Notificação indisponível"
+2026-12-29T21:35:04.782Z +   90ms [pedido] evento publicado cid=fef34f1b-ed62-4766-8d2f-860f75d06031 orderId="O-8042" eventId="ad9cb41d-e969-4341-b61e-d5ccdd1499e3"
+2026-12-29T21:35:04.783Z +   91ms MEDIDA resposta: 201 CONFIRMED em 18 ms
+2026-12-29T21:35:04.783Z +   91ms OK     checkout confirma mesmo assim
+2026-12-29T21:35:04.784Z +   92ms [estoque] reserva baixada do saldo cid=fef34f1b-ed62-4766-8d2f-860f75d06031 orderId="O-8042"
+2026-12-29T21:35:04.785Z +   93ms [parceiros] webhook entregue cid=fef34f1b-ed62-4766-8d2f-860f75d06031 orderId="O-8042" tentativa=1
+2026-12-29T21:35:04.803Z +  111ms OK     Parceiros recebe o evento normalmente
+2026-12-29T21:35:04.888Z +  196ms [broker] entrega falhou, evento preservado cid=fef34f1b-ed62-4766-8d2f-860f75d06031 consumidor="notificacao" eventId="ad9cb41d-e969-4341-b61e-d5ccdd1499e3" tentativa=2 motivo="Notificação indisponível"
+2026-12-29T21:35:05.089Z +  397ms [broker] entrega falhou, evento preservado cid=fef34f1b-ed62-4766-8d2f-860f75d06031 consumidor="notificacao" eventId="ad9cb41d-e969-4341-b61e-d5ccdd1499e3" tentativa=3 motivo="Notificação indisponível"
+2026-12-29T21:35:05.236Z +  544ms [broker] entrega falhou, evento preservado cid=fef34f1b-ed62-4766-8d2f-860f75d06031 consumidor="notificacao" eventId="ad9cb41d-e969-4341-b61e-d5ccdd1499e3" tentativa=4 motivo="Notificação indisponível"
+2026-12-29T21:35:05.503Z +  811ms MEDIDA eventos aguardando Notificação: 1
+2026-12-29T21:35:05.503Z +  811ms OK     evento preservado e mensagem ainda não enviada
+2026-12-29T21:35:05.503Z +  811ms ---- DEPOIS: Notificação volta
+2026-12-29T21:35:06.017Z + 1325ms [notificacao] mensagem enviada cid=fef34f1b-ed62-4766-8d2f-860f75d06031 orderId="O-8042" eventId="ad9cb41d-e969-4341-b61e-d5ccdd1499e3"
+2026-12-29T21:35:06.032Z + 1340ms OK     mensagem enviada com atraso
+2026-12-29T21:35:06.033Z + 1341ms ---- O broker entrega o mesmo evento outra vez
+2026-12-29T21:35:06.033Z + 1341ms [notificacao] evento repetido descartado cid=fef34f1b-ed62-4766-8d2f-860f75d06031 eventId="ad9cb41d-e969-4341-b61e-d5ccdd1499e3"
+2026-12-29T21:35:06.054Z + 1362ms MEDIDA mensagens enviadas para o pedido: 1
+2026-12-29T21:35:06.054Z + 1362ms OK     repetição descartada: uma só mensagem
+2026-12-29T21:35:06.058Z + 1366ms OK     estado do pedido não mudou
+2026-12-29T21:35:06.060Z + 1368ms RESULTADO: todas as verificações passaram
